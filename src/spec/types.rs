@@ -41,6 +41,7 @@ pub enum PluginTypeDescriptorEnum {
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct DependencyPluginType {
+    #[serde(rename = "defaultType")]
     pub default_type: PluginType,
     pub patterns: DependencyPatternList,
 }
@@ -52,7 +53,7 @@ pub struct DependencyPatternList {
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct DependencyPattern {
-    pub dependencies: CompositeDependency,
+    pub dependencies: ModuleDependency,
     #[serde(rename = "type")]
     pub typ: PluginType,
 }
@@ -71,7 +72,8 @@ pub struct InstallStep {
     #[serde(rename = "@name")]
     pub name: String,
 
-    pub visible: Option<CompositeDependency>,
+    #[serde(rename = "visible", default)]
+    pub visible: Option<ModuleDependency>,
 
     #[serde(rename = "optionalFileGroups")]
     pub optional_file_groups: GroupList,
@@ -79,7 +81,7 @@ pub struct InstallStep {
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct ModuleDependency {
-    #[serde(rename = "@operator")]
+    #[serde(rename = "@operator", default)]
     pub operator: DependencyOperator,
     #[serde(rename = "$value")]
     pub list: Vec<CompositeDependency>,
@@ -136,8 +138,11 @@ pub enum DependencyState {
     Missing,
 }
 
-#[derive(Copy, Clone, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Copy, Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash,
+)]
 pub enum DependencyOperator {
+    #[default]
     And,
     Or,
 }
@@ -265,7 +270,7 @@ pub struct ConditionalInstallPatternList {
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct ConditionalInstallPattern {
-    pub dependencies: CompositeDependency,
+    pub dependencies: ModuleDependency,
     pub files: FileList,
 }
 
