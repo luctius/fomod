@@ -672,8 +672,6 @@ mod tests {
 
         let config: SpecConfig = quick_xml::de::from_str(&xml).unwrap();
 
-        println!("result: {:#?}", config);
-
         let config = Config::from(config);
     }
 
