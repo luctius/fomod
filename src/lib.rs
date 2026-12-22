@@ -97,6 +97,11 @@ impl From<crate::spec::types::CompositeDependency> for Dependency {
         }
     }
 }
+impl From<crate::spec::types::ModuleDependency> for Dependency {
+    fn from(other_dep: crate::spec::types::ModuleDependency) -> Self {
+        Self::Dependency(DependencyOperator::from(other_dep))
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum DependencyOperator<T> {
@@ -555,6 +560,112 @@ mod tests {
                     </optionalFileGroups>
                 </installStep>
             </installSteps>
+
+        </config>
+        "#;
+
+        let config: SpecConfig = quick_xml::de::from_str(&xml).unwrap();
+
+        let config = Config::from(config);
+    }
+
+    #[test]
+    pub fn visible_flags() {
+        let xml = r#"
+            <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+
+                <moduleName>Example Mod</moduleName>
+
+                <moduleDependencies operator="And">
+                    <fileDependency file="depend1.plugin" state="Active"/>
+                    <dependencies operator="Or">
+                        <fileDependency file="depend2v1.plugin" state="Active"/>
+                        <fileDependency file="depend2v2.plugin" state="Active"/>
+                    </dependencies>
+                </moduleDependencies>
+
+                <installSteps order="Explicit">
+                    <installStep name="Choose Option">
+                        <visible>
+                            <fileDependency file="depend2v1.plugin" state="Active" />
+                        </visible>
+                        <optionalFileGroups order="Explicit">
+                            <group name="Select an option:" type="SelectExactlyOne">
+                                <plugins order="Explicit">
+                                    <plugin name="Option A">
+                                        <description>Select this to install Option A!</description>
+                                        <image path="fomod/option_a.png"/>
+                                        <files>
+                                            <folder source="option_a"/>
+                                        </files>
+                                        <typeDescriptor>
+                                            <type name="Recommended"/>
+                                        </typeDescriptor>
+                                    </plugin>
+                                    <plugin name="Option B">
+                                        <description>Select this to install Option B!</description>
+                                        <image path="fomod/option_b.png"/>
+                						<files />
+                                        <typeDescriptor>
+                                            <type name="Optional"/>
+                                        </typeDescriptor>
+                                    </plugin>
+                                </plugins>
+                            </group>
+                        </optionalFileGroups>
+                    </installStep>
+                </installSteps>
+
+            </config>
+            "#;
+
+        let config: SpecConfig = quick_xml::de::from_str(&xml).unwrap();
+
+        let config = Config::from(config);
+    }
+
+    #[test]
+    pub fn patterns_deps() {
+        let xml = r#"
+        <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+
+            <moduleName>Example Mod</moduleName>
+
+            <moduleDependencies operator="And">
+                <fileDependency file="depend1.plugin" state="Active"/>
+                <dependencies operator="Or">
+                    <fileDependency file="depend2v1.plugin" state="Active"/>
+                    <fileDependency file="depend2v2.plugin" state="Active"/>
+                </dependencies>
+            </moduleDependencies>
+
+            <conditionalFileInstalls>
+                <patterns>
+                    <pattern>
+                        <dependencies operator="And">
+                            <flagDependency flag="option_a" value="selected"/>
+                            <flagDependency flag="texture_blue" value="selected"/>
+                        </dependencies>
+                        <files>
+                            <folder source="option_a"/>
+                            <folder source="texture_blue_a"/>
+                        </files>
+                    </pattern>
+
+                    <pattern>
+                        <dependencies>
+                            <flagDependency flag="option_a" value="selected"/>
+                            <flagDependency flag="texture_blue" value="selected"/>
+                        </dependencies>
+                        <files>
+                            <folder source="option_b"/>
+                            <folder source="texture_red_b"/>
+                        </files>
+                    </pattern>
+                </patterns>
+            </conditionalFileInstalls>
 
         </config>
         "#;
